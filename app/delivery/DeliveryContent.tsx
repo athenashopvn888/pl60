@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import TP60WebChat from "./TP60WebChat";
 import menu from "./delivery-menu.json";
+import { DELIVERY_STORE_ID, resolveDeliveryMenu } from "./deliveryCatalog";
 import styles from "./delivery.module.css";
 import NearMeFaq from "../components/NearMeFaq";
 import nearMeFaq from "../lib/nearMeFaq.json";
@@ -78,12 +79,17 @@ export default function DeliveryContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://milestone-1-demo.vercel.app/api/catalog?store=TP60", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => {
-        if (Array.isArray(payload.products) && payload.products.length >= 50 && payload.products.every((product: Product) => product.publicProductId && product.tier && Array.isArray(product.images))) setProducts(payload.products);
+    fetch(`https://milestone-1-demo.vercel.app/api/catalog?store=${encodeURIComponent(DELIVERY_STORE_ID)}`, { signal: controller.signal })
+      .then(async (response) => {
+        let data: Record<string, unknown> | null = null;
+        try { data = await response.json() as Record<string, unknown>; } catch { data = null; }
+        if (controller.signal.aborted) return;
+        setProducts(resolveDeliveryMenu({ status: response.status, data, storeId: DELIVERY_STORE_ID, snapshot: fallbackProducts }));
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
+        setProducts(resolveDeliveryMenu({ status: 0, data: null, storeId: DELIVERY_STORE_ID, snapshot: fallbackProducts }));
+      });
     return () => controller.abort();
   }, []);
 

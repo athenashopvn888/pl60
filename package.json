@@ -13,7 +13,8 @@
     "verify:delivery-images": "node scripts/verify-athena-delivery-images.mjs",
     "verify:consent-webchat": "node scripts/verify-consent-webchat.mjs",
     "test:staff-photo": "node --experimental-strip-types --experimental-specifier-resolution=node --test tests/staff-photo.test.ts",
-    "test:nicotine-vapes": "node --experimental-strip-types --experimental-specifier-resolution=node --test tests/nicotine-vapes-page.test.ts"
+    "test:nicotine-vapes": "node --experimental-strip-types --experimental-specifier-resolution=node --test tests/nicotine-vapes-page.test.ts",
+    "test:delivery-catalog": "node --experimental-strip-types --experimental-specifier-resolution=node --test tests/delivery-catalog.test.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.6.1",
