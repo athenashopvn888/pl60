@@ -78,3 +78,21 @@ export function resolveDeliveryMenu<T>(input: {
   if (saved) return saved.products as T[];
   return input.snapshot;
 }
+
+const CATALOG_URL = "https://milestone-1-demo.vercel.app/api/catalog";
+
+/** Server fetch. A browser fetch is origin-gated, so the menu is chosen here. */
+export async function loadDeliveryCatalog<T>(snapshot: T[]): Promise<T[]> {
+  try {
+    const response = await fetch(`${CATALOG_URL}?store=${encodeURIComponent(DELIVERY_STORE_ID)}`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await response.text();
+    let data: Record<string, unknown> | null = null;
+    try { data = JSON.parse(text) as Record<string, unknown>; } catch { data = null; }
+    return resolveDeliveryMenu({ status: response.status, data, storeId: DELIVERY_STORE_ID, snapshot });
+  } catch {
+    return resolveDeliveryMenu({ status: 0, data: null, storeId: DELIVERY_STORE_ID, snapshot });
+  }
+}

@@ -6,7 +6,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import TP60WebChat from "./TP60WebChat";
 import menu from "./delivery-menu.json";
-import { DELIVERY_STORE_ID, resolveDeliveryMenu } from "./deliveryCatalog";
+import { DELIVERY_STORE_ID, parseDeliveryCatalog } from "./deliveryCatalog";
 import styles from "./delivery.module.css";
 import NearMeFaq from "../components/NearMeFaq";
 import nearMeFaq from "../lib/nearMeFaq.json";
@@ -17,7 +17,7 @@ type Offer = { kind: "prime_time" | "multi_ounce"; quantity?: number; price?: nu
 type Product = { publicProductId: string; name: string; tier: Tier; category: string; strain: string; thc: string; effects: string[]; description: string | null; images: string[]; priceOptions: PriceOption[]; offers?: Offer[] };
 type Filter = "ALL" | Tier;
 
-const fallbackProducts = menu.products as Product[];
+const fallbackProducts = menu.products;
 const filters: Filter[] = ["ALL", "Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 const tierOrder: Tier[] = ["Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 
@@ -57,8 +57,8 @@ function ProductPricing({ product }: { product: Product }) {
   </div>;
 }
 
-export default function DeliveryContent() {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts);
+export default function DeliveryContent({ initialProducts = fallbackProducts }: { initialProducts?: typeof menu.products }) {
+  const [products, setProducts] = useState<Product[]>(initialProducts as Product[]);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -84,12 +84,10 @@ export default function DeliveryContent() {
         let data: Record<string, unknown> | null = null;
         try { data = await response.json() as Record<string, unknown>; } catch { data = null; }
         if (controller.signal.aborted) return;
-        setProducts(resolveDeliveryMenu({ status: response.status, data, storeId: DELIVERY_STORE_ID, snapshot: fallbackProducts }));
+        const parsed = parseDeliveryCatalog(response.status, data, DELIVERY_STORE_ID);
+        if (parsed) setProducts(parsed.products as Product[]);
       })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
-        setProducts(resolveDeliveryMenu({ status: 0, data: null, storeId: DELIVERY_STORE_ID, snapshot: fallbackProducts }));
-      });
+      .catch(() => {});
     return () => controller.abort();
   }, []);
 

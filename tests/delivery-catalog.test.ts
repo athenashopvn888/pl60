@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { DELIVERY_STORE_ID, resetDeliveryCatalogCache, resolveDeliveryMenu } from "../app/delivery/deliveryCatalog.ts";
+import { DELIVERY_STORE_ID, loadDeliveryCatalog, resetDeliveryCatalogCache, resolveDeliveryMenu } from "../app/delivery/deliveryCatalog.ts";
 
 const STORE = DELIVERY_STORE_ID;
 
@@ -69,9 +69,34 @@ test("another store or an empty list does not replace the last good menu", () =>
   assert.equal(empty[0]?.publicProductId, "1");
 });
 
+test("a failed fetch keeps the last good menu from the loader", async () => {
+  resetDeliveryCatalogCache();
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => new Response(JSON.stringify(catalog(49)), { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch;
+    const live = await loadDeliveryCatalog(snapshot);
+    assert.equal(live.length, 49);
+    assert.equal(live[0]?.publicProductId, "1");
+    globalThis.fetch = (async () => { throw new Error("network"); }) as typeof fetch;
+    const kept = await loadDeliveryCatalog([product("snapshot-again")]);
+    assert.equal(kept.length, 49);
+    assert.equal(kept[0]?.publicProductId, "1");
+    resetDeliveryCatalogCache();
+    const cold = await loadDeliveryCatalog(snapshot);
+    assert.equal(cold.length, 1);
+    assert.equal(cold[0]?.publicProductId, "snapshot");
+  } finally {
+    globalThis.fetch = original;
+    resetDeliveryCatalogCache();
+  }
+});
+
 test("the delivery page no longer rejects a catalog under 50 products", () => {
-  const source = fs.readFileSync("app/delivery/DeliveryContent.tsx", "utf8");
-  assert.match(source, /resolveDeliveryMenu/);
-  assert.doesNotMatch(source, /length\s*>=\s*50/);
-  assert.doesNotMatch(source, /Farmers Link|Telnyx/i);
+  const page = fs.readFileSync("app/delivery/page.tsx", "utf8");
+  const content = fs.readFileSync("app/delivery/DeliveryContent.tsx", "utf8");
+  const loader = fs.readFileSync("app/delivery/deliveryCatalog.ts", "utf8");
+  assert.match(page, /loadDeliveryCatalog/);
+  assert.match(page, /numberOfItems: menu\.products\.length/);
+  assert.doesNotMatch(`${page}\n${content}\n${loader}`, /length\s*>=\s*50/);
+  assert.doesNotMatch(`${page}\n${content}\n${loader}`, /Farmers Link|Telnyx/i);
 });
