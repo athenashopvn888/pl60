@@ -17,7 +17,7 @@ function RichText({ text }: { text: string }) {
           return <strong key={index}>{part.slice(2, -2)}</strong>;
         }
         const link = /^\[([^\]]+)\]\((\/[^)]+)\)$/.exec(part);
-        if (link && (link[2] === "/visit" || link[2] === "/resources")) {
+        if (link && (link[2] === "/visit" || link[2] === "/resources" || link[2] === "/resources/live-resin-vs-live-rosin")) {
           return (
             <Link key={index} href={link[2]}>
               {link[1]}
