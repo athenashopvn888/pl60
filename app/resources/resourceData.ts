@@ -1,4 +1,5 @@
 import { SHOW_CIGARETTES, cigaretteSafeContent, isCigarettePath } from "../lib/siteConfig";
+import { ICE_NOTCHES_ARTICLE } from "./iceNotchesArticle";
 import { LIVE_RESIN_ARTICLE } from "./liveResinArticle";
 export type ResourceSection = {
   heading: string;
@@ -385,6 +386,7 @@ const RESOURCE_PAGES_RAW: ResourceArticle[] = [
     ],
   },
   LIVE_RESIN_ARTICLE,
+  ICE_NOTCHES_ARTICLE,
 ];
 
 export const RESOURCE_PAGES = SHOW_CIGARETTES
