@@ -79,14 +79,14 @@ export function GBPLandingPage() {
   }
 
   return (
+    <>
+    <SixRedLeafTopBanner />
     <div className={styles.container}>
       {/* Schema Injection */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaMarkup) }}
       />
-
-      <SixRedLeafTopBanner />
 
       {/* Hero Header */}
       <header className={styles.hero}>
@@ -271,5 +271,6 @@ export function GBPLandingPage() {
         </div>
       </section>
     </div>
+    </>
   );
 }
