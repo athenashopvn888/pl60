@@ -3,6 +3,7 @@
 import { filterCigaretteEntries } from "../lib/siteConfig";
 
 import CohortDeliveryActions from "./CohortDeliveryActions";
+import SixRedLeafTopBanner from "./SixRedLeafTopBanner";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -41,6 +42,7 @@ export default function Navbar() {
   const advanceScrollBar = () => { const scrollBar = scrollBarRef.current; if (!scrollBar) return; const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; scrollBar.scrollBy({ left: Math.max(180, scrollBar.clientWidth * 0.75), behavior: reduceMotion ? "auto" : "smooth" }); };
 
   return (
+    <>
     <nav className={styles.navbar} id="main-nav">
       <div className={styles.topBar}>
         <Link
@@ -96,5 +98,7 @@ export default function Navbar() {
       </div>
       <CohortDeliveryActions />
     </nav>
+    <SixRedLeafTopBanner />
+    </>
   );
 }
