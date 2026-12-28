@@ -1,6 +1,6 @@
 "use client";
 
-import { cigaretteSafeContent } from "./lib/siteConfig";
+import { cigaretteSafeContent, SHOW_CIGARETTES } from "./lib/siteConfig";
 
 import { HOME_TITLE } from "./lib/homeDelivery";
 import CohortDeliveryActions from "./components/CohortDeliveryActions";
@@ -96,6 +96,16 @@ const ORBIT_RESOURCES = [
     title: "Value and vape guide",
     body: "Budget, AA, THC vapes, nic vapes, and add-ons grouped into one route.",
   },
+  ...(SHOW_CIGARETTES
+    ? [
+        {
+          href: "/native-cigarettes-springdale",
+          code: "04",
+          title: "Native cigarettes Springdale",
+          body: "Sealed packs and cartons from the live cigarette menu at 1098 Peter Robertson Blvd #10.",
+        },
+      ]
+    : []),
 ];
 
 /* ── Local FAQs for Brampton ── */

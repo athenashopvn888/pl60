@@ -67,6 +67,7 @@ export default function Footer() {
               <Link href="/info/brampton-weed-dispensary">Brampton Dispensary</Link>
               <Link href="/info/cheap-weed-brampton">Cheap Weed Brampton</Link>
               {SHOW_CIGARETTES ? (<Link href="/info/native-cigarettes-brampton">Native Cigarettes</Link>) : null}
+              {SHOW_CIGARETTES ? (<Link href="/native-cigarettes-springdale">Native Cigarettes Springdale</Link>) : null}
               <Link href="/info/nicotine-vapes-brampton">Nicotine Vapes Brampton</Link>
               <Link href="/info/weed-store-near-brampton">Weed Store Near Brampton</Link>
               <Link href="/weed-dispensary-brampton/">
